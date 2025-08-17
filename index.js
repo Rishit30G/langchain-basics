@@ -12,6 +12,18 @@ const llm = new ChatGoogleGenerativeAI({
     model: "gemini-2.5-flash",
 });
 
+const subtract = tool(async({a, b}) => {
+    return a - b; 
+}, {
+    name: 'subtract',
+    description: 'Subtracts two numbers',
+    schema: z.object({
+        a: z.number("The first number"),
+        b: z.number("The second number")
+    })
+})
+
+
 const multiply = tool(async({a, b}) => {
     return a * b;
 }, {
@@ -60,7 +72,7 @@ async function llmCall(state){
     const result = await llmWithTools.invoke([
         {
             role: "system", 
-            content: "You are a helpful assistant tasked with performing arithmetic on a set of inputs"
+            content: "You are a helpful assistant tasked with performing arithmetic on a set of inputs, having some general knowledge about the world and performing counting operations."
         },
         ...state.messages
     ]); 
@@ -89,7 +101,7 @@ const agentBuilder = new StateGraph(MessagesAnnotation).addNode("llmCall", llmCa
 
 const messages = [{
     role: "user",
-    content: "What is the capital of France?. After getting this result subtract the number of letters in the capital by 2."
+    content: "What is the capital of France?. Count the number of letters in that and then subtract it by 2."
 }]; 
 
 const result = await agentBuilder.invoke({ messages }); 
